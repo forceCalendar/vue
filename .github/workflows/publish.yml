@@ -25,11 +25,15 @@ jobs:
           registry-url: 'https://registry.npmjs.org'
       - run: npm ci
       - run: npm test
+      # Trusted publishing needs npm 11.5.1 or later; Node 22 ships npm 10
+      - run: npm install -g npm@^11.5.1 && npm --version
       - run: |
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
           npm version ${{ inputs.bump }} -m "Release v%s [skip ci]"
           git push --follow-tags
+      # No npm token: npm exchanges this job's OIDC identity (id-token: write)
+      # for a short-lived credential. The package's trusted publisher on
+      # npmjs.com must name this repository and this workflow file, and allow
+      # "npm publish".
       - run: npm publish --access public --provenance
-        env:
-          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
